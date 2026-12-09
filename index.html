@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1a73e8">
+<title>名刺登録</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #f4f6f8; color: #202124; text-align: center; }
+  header { background: #1a73e8; color: #fff; padding: 14px; font-size: 18px; font-weight: 600; }
+  main { padding: 28px 20px; max-width: 480px; margin: 0 auto; }
+  img { width: 120px; height: 120px; border-radius: 28px; }
+  .btn { display: block; width: 100%; margin-top: 18px; padding: 16px; font-size: 18px; font-weight: 700;
+         border: 0; border-radius: 12px; background: #1a73e8; color: #fff; text-decoration: none; }
+  .btn.sub { background: #fff; color: #1a73e8; border: 1px solid #dadce0; }
+  p { color: #5f6368; font-size: 14px; line-height: 1.6; }
+  #install { display: none; }
+</style>
+</head>
+<body>
+<header>名刺登録</header>
+<main>
+  <img src="icon-512.png" alt="">
+  <button class="btn" id="install">ホーム画面にインストール</button>
+  <a class="btn sub" id="open" href="#">名刺登録を開く</a>
+  <p id="msg">Chrome のメニュー（︙）から「アプリをインストール」を選ぶと、ホーム画面にアプリとして追加されます。</p>
+</main>
+<script>
+  // 名刺登録の画面（Apps Script の Web アプリ）
+  var TARGET = 'https://script.google.com/macros/s/AKfycbxOb4emzglrt0b0wPFvyZPnpf68q_B0iVxZjWs2exQl_AGtWS7I2YnlvRdL-UmauNZb/exec';
+  document.getElementById('open').href = TARGET;
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+  // ホーム画面のアイコンから起動されたときは、すぐ名刺登録の画面へ移る
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || /[?&]app=1/.test(location.search);
+  if (standalone) location.replace(TARGET);
+
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    document.getElementById('install').style.display = 'block';
+  });
+  document.getElementById('install').addEventListener('click', function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function () { deferred = null; document.getElementById('install').style.display = 'none'; });
+  });
+  window.addEventListener('appinstalled', function () {
+    document.getElementById('msg').textContent = 'インストールしました。ホーム画面の「名刺登録」から開けます。';
+  });
+</script>
+</body>
+</html>
