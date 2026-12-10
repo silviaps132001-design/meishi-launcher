@@ -19,6 +19,14 @@
   .btn.sub { background: #fff; color: #1a73e8; border: 1px solid #dadce0; }
   p { color: #5f6368; font-size: 14px; line-height: 1.6; }
   #install { display: none; }
+  /* ホーム画面のアイコンから起動したときの埋め込み表示 */
+  body.app { background: #f4f6f8; }
+  body.app header, body.app main { display: none; }
+  #frame { display: none; position: fixed; inset: 0 0 26px 0; width: 100%; height: calc(100% - 26px); border: 0; background: #f4f6f8; }
+  #fallback { display: none; position: fixed; left: 0; right: 0; bottom: 0; height: 26px; line-height: 26px;
+              font-size: 12px; text-align: center; background: #f4f6f8; }
+  #fallback a { color: #80868b; }
+  body.app #frame, body.app #fallback { display: block; }
 </style>
 </head>
 <body>
@@ -29,6 +37,8 @@
   <a class="btn sub" id="open" href="#">名刺登録を開く</a>
   <p id="msg">Chrome のメニュー（︙）から「アプリをインストール」を選ぶと、ホーム画面にアプリとして追加されます。</p>
 </main>
+<iframe id="frame" title="名刺登録"></iframe>
+<div id="fallback"><a id="fallbackLink" href="#">表示されないときはこちら（Google の画面で開く）</a></div>
 <script>
   // 名刺登録の画面（Apps Script の Web アプリ）
   var TARGET = 'https://script.google.com/macros/s/AKfycbxOb4emzglrt0b0wPFvyZPnpf68q_B0iVxZjWs2exQl_AGtWS7I2YnlvRdL-UmauNZb/exec';
@@ -36,9 +46,14 @@
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
-  // ホーム画面のアイコンから起動されたときは、すぐ名刺登録の画面へ移る
+  // ホーム画面のアイコンから起動されたときは、名刺登録の画面をこのページの中に埋め込んで表示する
+  // （Google の「Apps Script のユーザーが作成」のお知らせとアドレスバーが出ない）
   var standalone = window.matchMedia('(display-mode: standalone)').matches || /[?&]app=1/.test(location.search);
-  if (standalone) location.replace(TARGET);
+  document.getElementById('fallbackLink').href = TARGET;
+  if (standalone) {
+    document.body.className = 'app';
+    document.getElementById('frame').src = TARGET;
+  }
 
   var deferred = null;
   window.addEventListener('beforeinstallprompt', function (e) {
